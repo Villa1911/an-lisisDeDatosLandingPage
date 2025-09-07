@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Datos: Agrupamiento por Rangos (Binning)</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <h1>Análisis de Datos: Agrupamiento por Rangos (Binning)</h1>
+            <p class="subtitle">Técnica para simplificar grandes volúmenes de información manteniendo patrones relevantes</p>
+        </div>
+    </header>
+
+    <!-- Panel de Control -->
+    <section class="control-panel">
+        <div class="container">
+            <h2>Panel de Control</h2>
+            <div class="control-group">
+                <label for="multiplicationFactor">Factor de Multiplicación de Coeficientes:</label>
+                <input type="number" id="multiplicationFactor" value="10" min="0.1" max="100" step="0.1">
+                <button id="updateData">Actualizar Datos</button>
+                <button id="regenerateCoeffs">Regenerar Coeficientes</button>
+            </div>
+            <p class="info-text">
+                <strong>Fórmula:</strong> Yi = A × sin(radianes(B × X + φ)) donde A=amplitud, B=frecuencia, X=grados(0-360), φ=fase<br>
+                <strong>Coeficientes:</strong> (RAND()-RAND()) × Factor de multiplicación<br>
+                <strong>📊 Datos:</strong> Se generan 361 puntos completos. Las tablas muestran ~20 inicialmente, usa scroll interno para ver el resto.
+            </p>
+        </div>
+    </section>
+
+    <!-- Tabla de Coeficientes (5%) -->
+    <section class="data-section">
+        <div class="container">
+            <h2>Coeficientes y Datos Base (5%)</h2>
+            
+            <!-- Tabla de Coeficientes -->
+            <div class="scroll-table-container">
+                <div class="table-info">🎲 Coeficientes aleatorios generados</div>
+                <table id="coefficientsTable">
+                    <thead class="table-header">
+                        <tr>
+                            <th>Tipo de Coeficiente</th>
+                            <th>Y1</th>
+                            <th>Y2</th>
+                            <th>Y3</th>
+                            <th>Y4</th>
+                            <th>Y5</th>
+                            <th>Y6</th>
+                            <th>Y7</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coefficientsBody"></tbody>
+                </table>
+            </div>
+            
+            <!-- Tabla de Datos Base -->
+            <div class="scroll-table-container">
+                <div class="table-info">📊 361 datos completos - Usa scroll interno para navegar por todos los datos</div>
+                <div class="scroll-indicator">⬇️ Scroll para ver más</div>
+                <table id="dataTable">
+                    <thead class="table-header">
+                        <tr>
+                            <th>X</th>
+                            <th>Y1</th>
+                            <th>Y2</th>
+                            <th>Y3</th>
+                            <th>Y4</th>
+                            <th>Y5</th>
+                            <th>Y6</th>
+                            <th>Y7</th>
+                            <th>Y Sumatoria</th>
+                        </tr>
+                    </thead>
+                </table>
+                <div class="table-scroll-body">
+                    <table>
+                        <tbody id="dataBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Datos Normalizados (10%) -->
+    <section class="data-section">
+        <div class="container">
+            <h2>Datos Normalizados (10%)</h2>
+            
+            <!-- Tabla de Datos Normalizados -->
+            <div class="scroll-table-container">
+                <div class="table-info">📊 361 datos normalizados - Usa scroll interno para navegar</div>
+                <div class="scroll-indicator">⬇️ Scroll para ver más</div>
+                <table id="normalizedTable">
+                    <thead class="table-header">
+                        <tr>
+                            <th>X Normalizado</th>
+                            <th>Y Normalizado</th>
+                        </tr>
+                    </thead>
+                </table>
+                <div class="table-scroll-body">
+                    <table>
+                        <tbody id="normalizedBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gráfico Y Normalizado (20%) -->
+    <section class="chart-section">
+        <div class="container">
+            <h2>Gráfico Y Normalizado (20%)</h2>
+            <div class="chart-container">
+                <canvas id="normalizedChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Y Rango 0.1 (20%) -->
+    <section class="data-section">
+        <div class="container">
+            <h2>Y Rango 0.1 y su Gráfico (20%)</h2>
+            <div class="scroll-table-container">
+                <div class="table-info">📦 Bins de rango 0.1</div>
+                <table id="range01Table">
+                    <thead class="table-header">
+                        <tr>
+                            <th>Xa</th>
+                            <th>Xb</th>
+                            <th>X Centro</th>
+                            <th>Y Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="range01Body"></tbody>
+                </table>
+            </div>
+            <div class="chart-container">
+                <canvas id="range01Chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Y Rango 0.05 (20%) -->
+    <section class="data-section">
+        <div class="container">
+            <h2>Y Rango 0.05 y su Gráfico (20%)</h2>
+            <div class="scroll-table-container">
+                <div class="table-info">📦 Bins de rango 0.05</div>
+                <table id="range005Table">
+                    <thead class="table-header">
+                        <tr>
+                            <th>Xa</th>
+                            <th>Xb</th>
+                            <th>X Centro</th>
+                            <th>Y Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="range005Body"></tbody>
+                </table>
+            </div>
+            <div class="chart-container">
+                <canvas id="range005Chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gráfico Combinado (20%) -->
+    <section class="chart-section">
+        <div class="container">
+            <h2>Gráfico Combinado (20%)</h2>
+            <div class="chart-container">
+                <canvas id="combinedChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>Demostración de técnicas de análisis de datos mediante agrupamiento por rangos (binning)</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
